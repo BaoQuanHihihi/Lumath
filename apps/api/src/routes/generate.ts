@@ -3,7 +3,7 @@ import { AiError, isAiError } from '@dvs/ai'
 import { type GenerateEvent, GenerateExamRequestSchema } from '@dvs/shared'
 import { Hono } from 'hono'
 import { streamSSE } from 'hono/streaming'
-import { AppError, logAiError } from '../lib/errors'
+import { AppError, logAiError, loggable } from '../lib/errors'
 import { validate } from '../lib/validate'
 import { type AuthVariables, requireAuth } from '../middleware/auth'
 import { generateExam, prepareExam } from '../services/generateExam'
@@ -14,7 +14,7 @@ function toErrorEvent(error: unknown): GenerateEvent {
     logAiError(error)
     return { type: 'error', code: error.code, message: error.message }
   }
-  console.error('[soạn đề]', error)
+  console.error('[soạn đề]', loggable(error))
   const { code, message } = new AiError('unknown')
   return { type: 'error', code, message: error instanceof AppError ? error.message : message }
 }

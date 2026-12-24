@@ -92,7 +92,7 @@ AI_PROVIDER=
 # Ép chế độ mock kể cả khi có key (hữu ích khi demo không có mạng): true | false
 AI_FORCE_MOCK=false
 
-# Model (để trống dùng mặc định)
+# Model (để trống dùng mặc định). Cần Claude từ 4.6, Gemini từ dòng 3: ứng dụng luôn gửi mức suy nghĩ (effort, thinkingLevel).
 CLAUDE_MODEL=claude-sonnet-5-5
 CLAUDE_MODEL_FAST=claude-haiku-5-5
 GEMINI_MODEL=gemini-3.8-flash
@@ -162,7 +162,7 @@ type CommonError = { id: string; skillId: string; label: string; wrongExample: s
 |---|---|
 | `GET /health` | `{ ok, ai: { mode, model, fastModel } }` – công khai |
 | `ALL /auth/*` | Better Auth |
-| `POST /demo/login` | Đăng nhập tài khoản demo |
+| `POST /demo/login` | Đăng nhập tài khoản demo; mỗi địa chỉ tối đa 60 lượt/phút, vượt → 429 `too_many_requests` |
 | `POST /demo/reset` | Khôi phục dữ liệu demo (chỉ tài khoản demo) |
 | `GET /curriculum` | Lớp → chủ đề → kỹ năng (công khai, cache) |
 | `GET /errors?skillId=&topicId=` · `POST /errors` · `DELETE /errors/:id` | Kho lỗi chuẩn + lỗi riêng |
@@ -217,6 +217,7 @@ export function createAiProvider(env: AiEnv): AiProvider
   - Kết quả luôn được `schema.parse()` lại; sai → thử lại 1 lần kèm thông báo lỗi định dạng (R8).
 - **Đa phương thức:** ảnh gửi dạng base64; PDF gửi dạng tài liệu nếu provider hỗ trợ, nếu không thì chuyển trang PDF thành ảnh ở client; docx gửi dạng văn bản đã trích.
 - **Chọn model:** `deep=true` → model mặc định; các tác vụ nhẹ (kiểm tra chéo, viết tin nhắn phụ huynh) → model nhanh; soạn đề thường → model mặc định.
+- **Mức suy nghĩ (`effort`):** soạn kỹ `high`, tin nhắn phụ huynh `low`, còn lại `medium` (Gemini: `thinkingLevel` tương ứng). Token suy nghĩ tính chung vào giới hạn đầu ra nên mỗi mức cộng thêm một phần dự trữ (`THINKING_RESERVE` trong `packages/ai/src/providers/llm.ts`); thiếu phần này thì JSON bị cắt giữa chừng.
 - **Câu lệnh (prompts)** đặt trong `packages/ai/src/prompts/`, mỗi tác vụ một file, viết tiếng Việt, port từ `buildPrompt` và `buildAnalysisPrompt` của bản thử, bỏ định dạng `@@` vì đã dùng schema. Ghi chú hồ sơ, lịch sử 2 đề gần nhất (`historyDigest`), danh sách kỹ năng hợp lệ, danh sách lỗi thường gặp của chủ đề, các câu đã giao (để tránh lặp) đều được đưa vào.
 - **Mock provider:** đọc `packages/mock-data`; chọn câu theo lớp/chủ đề/kỹ năng/mức/loại khớp yêu cầu (ưu tiên kỹ năng đang hổng và câu chưa giao cho em đó), trộn ngẫu nhiên có hạt giống (seed) theo `studentId + thời gian`, giả lập độ trễ `MOCK_LATENCY_MS` và phát `onProgress` từng câu. Phân tích/báo cáo/chấm ảnh: chọn kịch bản mock khớp nhất (theo tỉ lệ đúng, độ vừa sức, chủ đề) rồi **thay biến** (`{ten}`, `{ky_nang_yeu}`, `{ti_le}`…) bằng dữ liệu thật của em đó.
 - **Theo dõi sử dụng:** ghi `ai_usage` sau mỗi lần gọi (token lấy từ phản hồi; mock ghi 0).
@@ -226,6 +227,7 @@ export function createAiProvider(env: AiEnv): AiProvider
 - `apps/api/src/env.ts`: test chọn chế độ AI cho 5 trường hợp.
 - `packages/mock-data`: test tải và kiểm tra schema toàn bộ fixture; test đủ độ phủ (mỗi chủ đề có câu ở cả 3 mức và cả 2 loại).
 - `packages/ai`: test mock provider trả đúng cơ cấu cho 20 tổ hợp yêu cầu ngẫu nhiên.
+- Bảng số liệu: câu hỏi viết bảng bằng Markdown; `MathText` dựng thành bảng ở mọi nơi hiện đề, có test E2E ở 360 px và bản in.
 - E2E (Playwright, chế độ mock): đăng nhập demo → tạo học sinh → soạn đề → kiểm tra đáp án → chấm → xem phân tích → xem bản đồ lỗ hổng → tạo báo cáo → mở link công khai.
 
 ## 9. Chạy và triển khai

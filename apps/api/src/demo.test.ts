@@ -2,8 +2,12 @@
 import { attemptsFromGradedExams, computeSkillMap } from '@dvs/core'
 import { SkillMapSchema, type SkillStatus } from '@dvs/shared'
 import { eq } from 'drizzle-orm'
+import { Hono } from 'hono'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import * as schema from './db/schema'
+import { handleError } from './lib/errors'
+import { createRateLimiter } from './lib/rateLimit'
+import { demoRoutes } from './routes/demo'
 import { DEMO_NAME, ensureDemoUser } from './services/demo'
 import { resetDemoData } from './services/demoData'
 import { createTestServer, type TestServer } from './testing'
@@ -42,6 +46,28 @@ test('đăng nhập demo không lưu địa chỉ IP do người gọi tự đ�
   expect(response.status).toBe(200)
   const rows = await db.select().from(schema.session)
   expect(rows.map((row) => row.ipAddress)).not.toContain('1.2.3.4')
+})
+
+test('đăng nhập demo dồn dập từ một địa chỉ → 429, địa chỉ khác vẫn vào được', async () => {
+  const limiter = createRateLimiter({ limit: 2, windowMs: 60_000 })
+  const app = new Hono().route('/demo', demoRoutes(server.runtime, limiter)).onError(handleError)
+  const login = (remoteAddress: string) =>
+    app.request(
+      '/demo/login',
+      { method: 'POST', headers: { origin: 'http://localhost:5173' } },
+      { incoming: { socket: { remoteAddress } } },
+    )
+  expect((await login('203.0.113.7')).status).toBe(200)
+  expect((await login('203.0.113.7')).status).toBe(200)
+  const blocked = await login('203.0.113.7')
+  expect(blocked.status).toBe(429)
+  expect(await blocked.json()).toEqual({
+    error: {
+      code: 'too_many_requests',
+      message: 'Có quá nhiều lượt dùng thử từ mạng của bạn. Chờ một phút rồi thử lại.',
+    },
+  })
+  expect((await login('203.0.113.8')).status).toBe(200)
 })
 
 const snapshot = () => Promise.all(TABLES.map((table) => server.runtime.db.select().from(table)))

@@ -23,7 +23,7 @@ const ANALYZE_SYSTEM = joinSections([
       'patterns: tối đa 4 lỗi LẶP LẠI cụ thể (mỗi ý dưới 20 từ); không có lỗi lặp lại thì để mảng rỗng.',
       'nextSuggestion: 2–3 câu – đề kế tiếp nên chỉnh độ khó và dạng bài ra sao. Phụ huynh có thể đọc mục này: chỉ nói về kiến thức và cách luyện, KHÔNG nhắc tới ghi chú hồ sơ, thái độ hay hoàn cảnh của em.',
       'items: mỗi câu trong mục CHI TIẾT một nhận xét 1 câu (questionId đúng mã câu).',
-      `Câu có ghi chú "${NO_NOTE}" thì chỉ nhận xét theo đúng/sai và nói rõ là chưa đủ thông tin để biết nguyên nhân.`,
+      `Câu có ghi chú "${NO_NOTE}" và cũng không có dòng "Lỗi gia sư chọn" thì chỉ nhận xét theo đúng/sai và nói rõ là chưa đủ thông tin để biết nguyên nhân. Có dòng "Lỗi gia sư chọn" thì coi đó là nguyên nhân gia sư đã xác nhận.`,
       'Không bịa nguyên nhân, không suy diễn quá dữ liệu. Tiếng Việt, ngắn gọn, thực tế, giọng đồng nghiệp góp ý.',
       'Công thức (nếu cần) viết LaTeX trong $...$.',
     ]),

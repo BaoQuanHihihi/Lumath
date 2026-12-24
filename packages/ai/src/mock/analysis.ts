@@ -42,6 +42,9 @@ interface AnalysisFacts {
 
 const isMissed = (item: AnalyzeItem) => item.status !== 'correct'
 
+/** Điều gia sư ghi về câu này: lời ghi chú, không có thì chip lỗi đã chọn (cách ghi nhanh của F07). */
+const remarkOf = (item: AnalyzeItem): string | undefined => item.note ?? item.errorLabel
+
 function allMissed(items: readonly AnalyzeItem[]): boolean {
   return items.length > 0 && items.every(isMissed)
 }
@@ -66,7 +69,7 @@ function analysisFacts(input: AnalyzeInput): AnalysisFacts {
     correct,
     accuracy: correct / results.length,
     skipped: results.filter((item) => item.status === 'skipped').length,
-    hasNotes: results.some((item) => Boolean(item.note)),
+    hasNotes: results.some((item) => Boolean(remarkOf(item))),
     mcqAllWrong: allMissed(results.filter((item) => item.type === 'mcq')),
     essayAllWrong: allMissed(results.filter((item) => item.type === 'essay')),
     onlyHardWrong: missed.length > 0 && missed.every((item) => item.level === 'hard'),
@@ -106,7 +109,7 @@ function skillTitle(item: AnalyzeItem): string {
  */
 function weakSkills(results: readonly AnalyzeItem[]): string[] {
   const missed = results.filter(isMissed)
-  const noted = new Set(missed.filter((item) => item.note).map(skillTitle))
+  const noted = new Set(missed.filter(remarkOf).map(skillTitle))
   return [...countBy(missed, skillTitle).entries()]
     .sort((a, b) => Number(noted.has(b[0])) - Number(noted.has(a[0])) || b[1] - a[1])
     .map(([title]) => title)
@@ -118,11 +121,12 @@ function highlightedNote(
   topSkill: string | undefined,
   keywords: readonly string[] | undefined,
 ): string | undefined {
-  const noted = results.filter((item) => isMissed(item) && item.note)
+  const noted = results.filter((item) => isMissed(item) && remarkOf(item))
   const byKeyword = keywords
-    ? noted.find((item) => mentionsAny([(item.note ?? '').toLowerCase()], keywords))
+    ? noted.find((item) => mentionsAny([(remarkOf(item) ?? '').toLowerCase()], keywords))
     : undefined
-  return (byKeyword ?? noted.find((item) => skillTitle(item) === topSkill))?.note
+  const picked = byKeyword ?? noted.find((item) => skillTitle(item) === topSkill)
+  return picked && remarkOf(picked)
 }
 
 /** Kỹ năng em làm đúng mọi câu, nhiều câu nhất trước. */
@@ -170,7 +174,7 @@ function itemNoteCandidates(
   const notes = data.analyses.itemNotes
   if (item.status === 'skipped') return [notes.skipped]
   if (item.status === 'wrong')
-    return item.note ? [scenario.itemNote, notes.withNote] : [notes.noNote]
+    return remarkOf(item) ? [scenario.itemNote, notes.withNote] : [notes.noNote]
   return item.note ? [notes.correctWithNote] : []
 }
 
@@ -180,12 +184,13 @@ function itemNote(
   scenario: AnalysisScenario,
   data: MockData,
 ): string | undefined {
+  const remark = remarkOf(item)
   const vars: TemplateVars = {
     ten: input.student.displayName,
     cau: String(item.position + 1),
     ky_nang: skillTitle(item),
     muc: levelLabel(item.level),
-    ghi_chu: item.note ? compact(item.note, NOTE_TEXT_MAX) : undefined,
+    ghi_chu: remark ? compact(remark, NOTE_TEXT_MAX) : undefined,
     loi: item.errorLabel,
   }
   const candidates = itemNoteCandidates(item, scenario, data)

@@ -111,10 +111,11 @@ function attachmentLines(input: GenerateExamInput): string[] {
       `ĐÍNH KÈM: ${input.attachments.length} file mẫu đề hoặc yêu cầu${binary > 0 ? ` (${binary} ảnh/PDF gửi kèm)` : ''}. Bám theo cấu trúc, dạng bài, mức độ của mẫu nhưng tạo câu MỚI, không chép lại.`,
     )
   }
-  for (const file of input.attachments) {
+  // Không gửi tên file: gia sư hay đặt theo họ tên học sinh.
+  for (const [index, file] of input.attachments.entries()) {
     if (file.kind !== 'text') continue
     lines.push(
-      `TRÍCH TỪ FILE "${file.name}" (công thức có thể mất cấu trúc):`,
+      `TRÍCH TỪ FILE ${index + 1} (công thức có thể mất cấu trúc):`,
       compact(file.text, ATTACHMENT_TEXT_MAX),
     )
   }

@@ -269,6 +269,26 @@ describe('mock: phân tích lỗi (F08)', () => {
     expect(output.items.q4).toContain('Làm chậm')
   })
 
+  it('câu sai chỉ chọn chip lỗi, không gõ ghi chú → vẫn là có nguyên nhân (F07)', async () => {
+    const cause = 'Sai dấu khi trừ hai phương trình vế theo vế'
+    const results = [
+      analyzeItem(questions[0] as MockQuestion, 0, 'correct'),
+      { ...analyzeItem(questions[1] as MockQuestion, 1, 'wrong'), errorLabel: cause },
+      analyzeItem(questions[2] as MockQuestion, 2, 'correct'),
+    ]
+    const { output } = await ai.analyzeResults({
+      student: { displayName: 'Bảo', grade: 6, notes: {} },
+      examTitle: 'Luyện tập',
+      kind: 'practice',
+      topicIds: [TOPIC],
+      fit: 'ok',
+      results,
+    })
+    expect(output.items.q1).toContain(cause)
+    expect(output.items.q1).not.toContain('chưa đủ thông tin')
+    expect(output.overview).not.toContain('chưa có ghi chú')
+  })
+
   it('không khớp kịch bản riêng → dùng kịch bản mặc định', async () => {
     const results = questions.map((question, index) => analyzeItem(question, index, 'correct'))
     const { output } = await ai.analyzeResults({

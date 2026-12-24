@@ -55,7 +55,7 @@ function request(overrides: Partial<LlmRequest> = {}): LlmRequest {
     files: [],
     schema: { type: 'object', properties: { name: { type: 'string' } }, required: ['name'] },
     maxOutputTokens: 1000,
-    deep: false,
+    effort: 'low',
     ...overrides,
   }
 }
@@ -93,13 +93,13 @@ describe('sanitizeGeminiSchema', () => {
 })
 
 describe('buildGeminiParams', () => {
-  it('JSON mode + responseJsonSchema; ảnh/PDF qua inlineData; soạn kỹ → thinkingLevel HIGH', () => {
+  it('JSON mode + responseJsonSchema; ảnh/PDF qua inlineData; mức suy nghĩ cao → thinkingLevel HIGH', () => {
     const controller = new AbortController()
     const params = buildGeminiParams(
       request({
-        deep: true,
+        effort: 'high',
         signal: controller.signal,
-        files: [{ kind: 'pdf', name: 'de.pdf', dataBase64: 'cGRm' }],
+        files: [{ kind: 'pdf', dataBase64: 'cGRm' }],
       }),
     )
     expect(params.config?.responseMimeType).toBe('application/json')
@@ -112,6 +112,16 @@ describe('buildGeminiParams', () => {
         parts: [{ inlineData: { mimeType: 'application/pdf', data: 'cGRm' } }, { text: 'yêu cầu' }],
       },
     ])
+  })
+})
+
+describe('buildGeminiParams: hạn mức', () => {
+  it('cộng phần dự trữ cho suy nghĩ vì Gemini tính chung vào maxOutputTokens', () => {
+    const low = buildGeminiParams(request({ effort: 'low' })).config
+    const high = buildGeminiParams(request({ effort: 'high' })).config
+    expect(low?.thinkingConfig?.thinkingLevel).toBe(ThinkingLevel.LOW)
+    expect(low?.maxOutputTokens).toBeGreaterThan(1000)
+    expect(high?.maxOutputTokens).toBeGreaterThan(low?.maxOutputTokens ?? 0)
   })
 })
 

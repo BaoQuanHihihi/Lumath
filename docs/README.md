@@ -8,6 +8,7 @@
 | [`04-san-pham-hoan-thien.md`](04-san-pham-hoan-thien.md) | Sản phẩm cuối trông như thế nào, cách chạy, dữ liệu demo, kịch bản demo 5 phút, checklist hoàn thành | Người thuyết trình |
 | [`05-du-lieu-mau.md`](05-du-lieu-mau.md) | Định dạng và yêu cầu dữ liệu giả khi chưa có API key | Claude Code |
 | [`PROGRESS.md`](PROGRESS.md) | **Các prompt để dán vào Claude Code** (bước 0–16, kèm model/effort) và nhật ký tiến độ | Người chạy Claude Code |
+| [`REVIEW.md`](REVIEW.md) | Kết quả rà soát cuối: bảng đối chiếu với đặc tả, lỗi đã sửa, hạn chế còn lại, hướng phát triển | Cả nhóm, người chấm |
 | `reference/` | Bản thử HTML cũ và báo cáo học phần (chỉ để tham khảo logic) | Claude Code |
 
 **Bắt đầu:** làm Bước 0 trong `PROGRESS.md`, sau đó mở Claude Code và dán lần lượt các prompt.

@@ -2,6 +2,7 @@
 import { AiError, type AiProvider, createMockProvider } from '@dvs/ai'
 import { getTopicsByGrade } from '@dvs/curriculum'
 import { serve } from '@hono/node-server'
+import { DrizzleQueryError } from 'drizzle-orm/errors'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { aiUsage, exams } from '../db/schema'
 import { createTestServer, type TestServer } from '../testing'
@@ -126,6 +127,18 @@ describe('lỗi AI', () => {
     const event = await generate(session, studentId)
     expect(event).toMatchObject({ type: 'error', code: 'unknown' })
     expect(JSON.stringify(event)).not.toContain('bí mật')
+  })
+
+  test('lỗi CSDL khi soạn đề không ghi giá trị truy vấn (ghi chú học sinh) ra log', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const error = new DrizzleQueryError('insert into exams values (?)', ['ghi chú riêng của em'])
+    const { session, studentId } = await setup({}, { generateExam: () => Promise.reject(error) })
+    expect(await generate(session, studentId)).toMatchObject({ type: 'error', code: 'unknown' })
+    const logged = log.mock.calls
+      .flat()
+      .map((part) => (part instanceof Error ? part.message : part))
+    expect(logged.join(' ')).toContain('insert into exams')
+    expect(logged.join(' ')).not.toContain('ghi chú riêng')
   })
 
   test('phân tích lỗi sau khi chấm lại: bản phân tích cũ không còn hiện', async () => {

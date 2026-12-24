@@ -51,7 +51,7 @@ function ExamRow({ exam, topicTitles }: { exam: ExamListItem; topicTitles: reado
           <Link
             to="/de/$id"
             params={{ id: exam.id }}
-            className="font-semibold text-pretty underline-offset-4 hover:underline"
+            className="tap-area font-semibold text-pretty underline-offset-4 hover:underline"
           >
             {exam.title}
           </Link>

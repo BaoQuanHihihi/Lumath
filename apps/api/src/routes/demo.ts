@@ -1,7 +1,8 @@
 /** Tài khoản demo (F01): đăng nhập một chạm và khôi phục dữ liệu mẫu. */
 import { Hono } from 'hono'
-import { withClientIp } from '../lib/clientIp'
-import { forbidden } from '../lib/errors'
+import { CLIENT_IP_HEADER, withClientIp } from '../lib/clientIp'
+import { AppError, forbidden } from '../lib/errors'
+import { createRateLimiter, type RateLimiter } from '../lib/rateLimit'
 import { type AuthVariables, requireAuth } from '../middleware/auth'
 import type { Runtime } from '../runtime'
 import { isDemoUser, signInDemo } from '../services/demo'
@@ -9,10 +10,27 @@ import { resetDemoData } from '../services/demoData'
 
 const DEMO_ONLY = 'Chỉ tài khoản dùng thử mới khôi phục được dữ liệu mẫu.'
 
-export function demoRoutes({ env, db, auth }: Pick<Runtime, 'env' | 'db' | 'auth'>) {
+/**
+ * Ai cũng gọi được đăng nhập demo, mà mỗi lần gọi đều băm mật khẩu và ghi một phiên.
+ * Hạn mức đủ rộng cho cả lớp cùng bấm thử qua chung một mạng.
+ */
+const LOGIN_LIMIT = { limit: 60, windowMs: 60_000 }
+
+const tooManyLogins = () =>
+  new AppError(
+    429,
+    'too_many_requests',
+    'Có quá nhiều lượt dùng thử từ mạng của bạn. Chờ một phút rồi thử lại.',
+  )
+
+export function demoRoutes(
+  { env, db, auth }: Pick<Runtime, 'env' | 'db' | 'auth'>,
+  loginLimiter: RateLimiter = createRateLimiter(LOGIN_LIMIT),
+) {
   return new Hono<{ Variables: AuthVariables }>()
     .post('/login', async (c) => {
       const { headers } = withClientIp(c.req.raw, c.env, env.trustProxy)
+      if (!loginLimiter.take(headers.get(CLIENT_IP_HEADER) ?? '')) throw tooManyLogins()
       const response = await signInDemo(auth, env.betterAuthSecret, headers)
       for (const cookie of response.headers.getSetCookie()) {
         c.header('Set-Cookie', cookie, { append: true })

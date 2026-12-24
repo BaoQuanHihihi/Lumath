@@ -1,7 +1,7 @@
 /**
  * Gemini qua `@google/genai` (3.12, KHÔNG dùng `@google/generative-ai`): JSON mode với
  * `responseMimeType: 'application/json'` + `responseJsonSchema` (JSON Schema, chỉ một tập con từ khóa
- * nên schema được lọc trước), stream bằng `models.generateContentStream()`. Soạn kỹ → thinkingLevel HIGH.
+ * nên schema được lọc trước), stream bằng `models.generateContentStream()`. Mức suy nghĩ → `thinkingLevel`.
  * Key chỉ nằm trong client; không bao giờ đưa vào thông báo lỗi hay log.
  */
 
@@ -16,7 +16,14 @@ import {
   ThinkingLevel,
 } from '@google/genai'
 import { AiError, isAiError } from '../types'
-import type { LlmClient, LlmFile, LlmRequest, LlmResponse } from './llm'
+import {
+  type LlmClient,
+  type LlmFile,
+  type LlmRequest,
+  type LlmResponse,
+  outputCeiling,
+  type ThinkingEffort,
+} from './llm'
 
 const HTTP_BAD_REQUEST = 400
 const HTTP_UNAUTHORIZED = 401
@@ -83,6 +90,12 @@ export function sanitizeGeminiSchema(schema: unknown): unknown {
   return result
 }
 
+const THINKING_LEVELS: Readonly<Record<ThinkingEffort, ThinkingLevel>> = {
+  low: ThinkingLevel.LOW,
+  medium: ThinkingLevel.MEDIUM,
+  high: ThinkingLevel.HIGH,
+}
+
 function filePart(file: LlmFile): Part {
   const mimeType = file.kind === 'image' ? file.mediaType : 'application/pdf'
   return { inlineData: { mimeType, data: file.dataBase64 } }
@@ -96,9 +109,9 @@ export function buildGeminiParams(request: LlmRequest): GenerateContentParameter
       systemInstruction: request.system,
       responseMimeType: 'application/json',
       responseJsonSchema: sanitizeGeminiSchema(request.schema),
-      maxOutputTokens: request.maxOutputTokens,
+      maxOutputTokens: outputCeiling(request),
+      thinkingConfig: { thinkingLevel: THINKING_LEVELS[request.effort] },
       ...(request.signal ? { abortSignal: request.signal } : {}),
-      ...(request.deep ? { thinkingConfig: { thinkingLevel: ThinkingLevel.HIGH } } : {}),
     },
   }
 }

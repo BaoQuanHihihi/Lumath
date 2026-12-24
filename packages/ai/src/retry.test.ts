@@ -18,7 +18,7 @@ function baseRequest(): LlmRequest {
     files: [],
     schema: {},
     maxOutputTokens: 100,
-    deep: false,
+    effort: 'low',
   }
 }
 
@@ -119,12 +119,13 @@ function run(
   client: ReturnType<typeof fakeClient>,
   request: GenerateExamRequest,
   onProgress?: (d: number, t: number) => void,
+  deep = false,
 ) {
   return generateExamWithAi({
     client,
     model: 'claude-test',
     input: parseInput(GenerateExamInputSchema, request),
-    options: { deep: false, onProgress },
+    options: { deep, onProgress },
   })
 }
 
@@ -151,6 +152,16 @@ describe('generateExamWithAi', () => {
     })
     expect(progress.at(0)).toBe(0)
     expect(progress.at(-1)).toBe(3)
+  })
+
+  it('bật soạn kỹ → mô hình suy nghĩ nhiều hơn', async () => {
+    const steps = [examJson([mcq(3, 'easy'), mcq(4, 'medium'), essay(2)])]
+    const normal = fakeClient(steps)
+    const deep = fakeClient(steps)
+    await run(normal, request)
+    await run(deep, request, undefined, true)
+    expect(normal.requests[0]?.effort).toBe('medium')
+    expect(deep.requests[0]?.effort).toBe('high')
   })
 
   it('kỹ năng sai ở mọi câu → gọi lại kèm lời nhắc, rồi dùng kết quả đúng', async () => {

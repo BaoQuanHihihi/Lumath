@@ -31,7 +31,7 @@ function ColumnToggle({
         <ToggleGroup.Item
           key={option}
           value={option}
-          className="h-10 px-3 text-sm font-medium whitespace-nowrap first:rounded-l-[5px] last:rounded-r-[5px] hover:bg-paper-deep data-[state=on]:bg-marker data-[state=on]:font-semibold data-[state=on]:text-[#1b2a41]"
+          className="h-10 px-3 text-sm pointer-coarse:h-11 font-medium whitespace-nowrap first:rounded-l-[5px] last:rounded-r-[5px] hover:bg-paper-deep data-[state=on]:bg-marker data-[state=on]:font-semibold data-[state=on]:text-[#1b2a41]"
         >
           {option} cột
         </ToggleGroup.Item>

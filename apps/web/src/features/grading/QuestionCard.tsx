@@ -218,7 +218,8 @@ export function QuestionCard({
         <span className="text-sm font-semibold">Câu {number}</span>
         {status && <GradeMark key={status} status={status} animated className="size-9" />}
       </div>
-      <div className="grid gap-4 p-4">
+      {/* grid-cols-1 cho cột co lại: bảng số liệu và công thức dài cuộn trong khung, không đẩy rộng thẻ. */}
+      <div className="grid grid-cols-1 gap-4 p-4">
         <div>
           <LevelPill level={question.level} className="float-right ml-3" />
           <QuestionSummary question={question} />

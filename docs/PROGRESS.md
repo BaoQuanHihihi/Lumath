@@ -22,20 +22,20 @@
 | 2 | [Schema dùng chung + chương trình Toán 6–9, bộ kỹ năng, kho lỗi](#buoc-2) | Opus · xhigh | ✅ |
 | 3 | [Logic thuần (`packages/core`) + unit test](#buoc-3) | Sonnet · high | ✅ |
 | 4 | [Backend nền: env, CSDL, xác thực, học sinh](#buoc-4) | Sonnet · high | ✅ |
-| 5 | [Lớp AI: Claude, Gemini, Mock + prompts](#buoc-5) | Opus · xhigh | ✅ |
+| 5 | [Lớp AI: Claude, Gemini, Mock + prompts](#buoc-5) | Opus · xhigh | ⚠️ |
 | 6 | [Dữ liệu mẫu (1): câu hỏi lớp 6 và 7](#buoc-6) | Sonnet · high | ✅ |
 | 7 | [Dữ liệu mẫu (2): câu hỏi lớp 8 và 9 + hình SVG](#buoc-7) | Sonnet · high | ✅ |
-| 8 | [Dữ liệu mẫu (3): phân tích, báo cáo, chấm ảnh, seed demo, kiểm tra toán](#buoc-8) | Opus · high | ✅ |
-| 9 | [API nghiệp vụ đầy đủ](#buoc-9) | Opus · high | ✅ |
-| 10 | [Frontend nền + design system + xác thực + tổng quan](#buoc-10) | Opus · high | ✅ |
-| 11 | [UI học sinh + soạn đề](#buoc-11) | Opus · high | ✅ |
-| 12 | [UI đề: xem, sửa, in, kiểm tra chéo, chấm, kết quả](#buoc-12) | Opus · high | ✅ |
-| 13 | [UI bản đồ lỗ hổng + báo cáo phụ huynh + trang công khai](#buoc-13) | Opus · high | ✅ |
-| 14 | [UI ngân hàng câu hỏi + kho lỗi + chấm từ ảnh](#buoc-14) | Opus · high | ✅ |
-| 15 | [Kiểm thử E2E, hoàn thiện, production build, README](#buoc-15) | Sonnet · high | ✅ |
-| 16 | [Rà soát cuối theo đặc tả](#buoc-16) | Opus · xhigh | ⬜ |
+| 8 | [Dữ liệu mẫu (3): phân tích, báo cáo, chấm ảnh, seed demo, kiểm tra toán](#buoc-8) | Opus · high | ⚠️ |
+| 9 | [API nghiệp vụ đầy đủ](#buoc-9) | Opus · high | ⚠️ |
+| 10 | [Frontend nền + design system + xác thực + tổng quan](#buoc-10) | Opus · high | ⚠️ |
+| 11 | [UI học sinh + soạn đề](#buoc-11) | Opus · high | ⚠️ |
+| 12 | [UI đề: xem, sửa, in, kiểm tra chéo, chấm, kết quả](#buoc-12) | Opus · high | ⚠️ |
+| 13 | [UI bản đồ lỗ hổng + báo cáo phụ huynh + trang công khai](#buoc-13) | Opus · high | ⚠️ |
+| 14 | [UI ngân hàng câu hỏi + kho lỗi + chấm từ ảnh](#buoc-14) | Opus · high | ⚠️ |
+| 15 | [Kiểm thử E2E, hoàn thiện, production build, README](#buoc-15) | Sonnet · high | ⚠️ |
+| 16 | [Rà soát cuối theo đặc tả](#buoc-16) | Opus · xhigh | ✅ |
 
-Ký hiệu: ⬜ chưa làm · 🟨 đang làm · ✅ xong · ⚠️ xong nhưng còn tồn đọng
+Ký hiệu: ⬜ chưa làm · 🟨 đang làm · ✅ xong · ⚠️ xong nhưng còn tồn đọng (xem [Vấn đề tồn đọng](#vấn-đề-tồn-đọng-claude-code-cập-nhật-khi-phát-hiện))
 
 ---
 
@@ -948,13 +948,30 @@ Thực hiện rà soát độc lập như một reviewer khó tính:
 Khi xong: cập nhật docs/PROGRESS.md (✅ bước 16, Nhật ký, đổi các bước còn tồn đọng thành ⚠️ nếu có), commit "step-16: rà soát cuối".
 ```
 
-**Nhật ký bước 16:** _(Claude Code điền)_
+**Nhật ký bước 16** – hoàn thành ngày 2026-12-25 · model: Claude Opus 5.6 · effort: xhigh
+- Đã làm:
+  - Đối chiếu F01–F16, R1–R8, docs/01 §7 và docs/04 §6 với mã nguồn và ứng dụng đang chạy; kết quả kèm bằng chứng ở [docs/REVIEW.md](REVIEW.md).
+  - Bảo mật: thử trực tiếp trên bản production với key giả (24 route bằng phiên của gia sư khác, upload sai, trang công khai, dò key trong phản hồi, log và gói web).
+  - Giải lại độc lập 40 câu ngẫu nhiên: 40/40 đúng, không phải sửa câu nào.
+  - Chạy kịch bản demo ở 1280 và 390 px, chụp 28 ảnh `docs/screenshots/step16-*`.
+  - Sửa 9 lỗi (bảng ở REVIEW §3). Đáng kể nhất: token suy nghĩ chiếm hết giới hạn đầu ra khi dùng AI thật; phân tích bỏ qua lỗi gia sư đã chọn; bảng số liệu hiện nguyên dấu gạch Markdown và làm màn hình chấm bị cuộn ngang; log có thể chứa ghi chú học sinh.
+- File/thư mục chính: `docs/REVIEW.md`, `packages/ai/src/providers/llm.ts`, `packages/ai/src/mock/analysis.ts`, `apps/web/src/components/math/{MathText.tsx,splitTables.ts}`, `apps/api/src/lib/rateLimit.ts`, `e2e/tests/data-table.spec.ts`.
+- Phiên bản thư viện quan trọng: không cài thêm.
+- Kiểm tra đã chạy: `pnpm lint` ✔ · `pnpm typecheck` ✔ · `pnpm test` → 78 file, 771 test ✔ · `pnpm coverage` → `packages/core` 99,64% câu lệnh, 97,32% nhánh ✔ · `pnpm mock:validate` ✔ · `pnpm build` ✔ · `pnpm test:e2e` → 20/20 ✔ · cài và chạy theo README trên bản sao mới của mã nguồn ✔.
+- Số liệu: soạn đề mẫu 2,6 giây; chấm 8 câu bằng 9 lần chạm và 1 lần lưu; lưu kèm phân tích khoảng 250 ms; đề 10 câu in 2 trang A4.
+- Khác với kế hoạch / quyết định quan trọng:
+  - Mục 5 của prompt (chạy với provider thật) **chưa làm được** vì máy không có API key.
+  - `deep` trong lớp AI được thay bằng mức suy nghĩ `low`/`medium`/`high`. Model cũ hơn Claude 4.6 hoặc Gemini 3 sẽ bị từ chối.
+  - Mọi bước còn mục chưa xử lý ở "Vấn đề tồn đọng" được đổi thành ⚠️, kể cả khi mục đó nhỏ.
+  - Một lượt review bằng agent trên diff: 5 điểm mức LOW, đã xử lý hết.
+- Tồn đọng: xem các mục [Bước 16] ở Vấn đề tồn đọng.
+- Commit: `step-16: rà soát cuối` (xem `git log`)
 
 ---
 
 ## Vấn đề tồn đọng (Claude Code cập nhật khi phát hiện)
 - [Bước 5 – đã xử lý] Ràng buộc JSON Schema mà structured output không hỗ trợ: dùng schema "dây" (`packages/ai/src/wire.ts`: `items` thành mảng, `skillId`/`questionId` thành enum, bỏ `sourceId`), SDK Claude tự chuyển ràng buộc thừa vào `description`, schema cho Gemini được lọc theo tập từ khóa hỗ trợ; kết quả luôn `parse` lại bằng schema chuẩn.
-- [Bước 5 → khi có key] Chưa chạy thử với API thật (máy chưa có key). Cần chạy `pnpm ai:smoke` với `ANTHROPIC_API_KEY` và với `GEMINI_API_KEY` để xác nhận: structured output đi cùng `thinking: adaptive` (soạn kỹ), Gemini nhận được `responseJsonSchema` có `anyOf`/`enum`. `thinkingLevel` chỉ có ở Gemini 3; nếu đặt `GEMINI_MODEL` là dòng 2.5 thì "soạn kỹ" có thể bị từ chối.
+- [Bước 5 → khi có key] Chưa chạy thử với API thật (máy chưa có key). Cần chạy `pnpm ai:smoke` với `ANTHROPIC_API_KEY` và với `GEMINI_API_KEY` để xác nhận: structured output đi cùng `thinking: adaptive` và `effort`, phần dự trữ token suy nghĩ (`THINKING_RESERVE`) đã đủ, Gemini nhận được `responseJsonSchema` có `anyOf`/`enum`. Từ bước 16 mọi lượt gọi đều gửi mức suy nghĩ, nên cần Claude từ 4.6 và Gemini từ dòng 3.
 - [Bước 7 – đã xử lý ở bước 9: API tra hình theo `sourceId` khi lưu đề] `GeneratedQuestion` chưa có trường hình. Câu mẫu có `figureId` thì API cần tra hình theo `sourceId` (hoặc thêm `figureSvg` vào kết quả mock) khi lưu đề. `drawFigure` ở mock tìm hình theo nội dung đề.
 - [Bước 6 – đã xử lý] Cả `g7.bieu-thuc-dai-so` và `g7.da-thuc-mot-bien` trong `FOCUS_TOPIC_IDS` đều đã có 20 câu.
 - [Bước 8 → trước khi dùng thật] Bước 8 đã giải lại cả kho và sửa 60 câu, nhưng người rà soát vẫn là model AI và nhìn thấy sẵn đáp án trong lúc rà. Cần một người dạy Toán xem lại, ưu tiên câu Khó và câu có hình.
@@ -985,6 +1002,11 @@ Khi xong: cập nhật docs/PROGRESS.md (✅ bước 16, Nhật ký, đổi các
 - [Bước 15] `TRUST_PROXY` chỉ tính một lớp proxy; có thêm CDN phía trước thì hạn mức đăng nhập tính theo địa chỉ của CDN.
 - [Sau bước 15] Đã thêm `DATABASE_AUTH_TOKEN` để dùng CSDL rời trên Turso (hướng dẫn ở README). Đã chạy migration, seed và thử xóa dây chuyền trên database Turso thật ✔; chưa thử toàn bộ ứng dụng với Turso. Ảnh tải lên vẫn nằm trên ổ đĩa máy chủ.
 - [Sau bước 15] Đã thêm `AI_UNLIMITED_EMAILS` (tài khoản không giới hạn lượt AI). Ứng dụng không xác minh email nên phải đăng ký các tài khoản đó trước khi điền biến; vẫn chưa có trần lượt AI cho toàn hệ thống.
+- [Bước 16 → khi có key] Kiểm tra chéo so đáp án theo chuỗi đã chuẩn hóa; câu tự luận nhiều ý có thể bị báo lệch oan với AI thật.
+- [Bước 16] Tên học sinh do gia sư tự gõ trong ghi chú, yêu cầu soạn đề hoặc tên đề vẫn được gửi cho nhà cung cấp AI.
+- [Bước 16] R7 tính một lượt soạn đề là 1, dù lượt đó có thể gọi AI tới 4 lần (thử lại, bổ sung câu thiếu).
+- [Bước 16] API nhận thân yêu cầu tới khoảng 21 MB trước khi kiểm tra đăng nhập; nếu mở công khai nên giới hạn thêm ở proxy.
+- [Bước 16] Giới hạn đăng nhập demo đếm trong bộ nhớ của một tiến trình; chạy nhiều tiến trình thì mỗi tiến trình đếm riêng.
 
 ## MẪU NHẬT KÝ (Claude Code dùng mẫu này cho mỗi bước)
 ```markdown

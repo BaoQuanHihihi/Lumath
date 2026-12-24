@@ -33,11 +33,10 @@ import { examJsonSchema } from './wire'
 export const MAX_FILL_ROUNDS = 2
 const BASE_TOKENS = 2000
 const TOKENS_PER_QUESTION = 700
-const DEEP_EXTRA_TOKENS = 16_000
 
-export function examTokenBudget(questionCount: number, deep: boolean): number {
-  return BASE_TOKENS + TOKENS_PER_QUESTION * questionCount + (deep ? DEEP_EXTRA_TOKENS : 0)
-}
+const examTokenBudget = (questionCount: number) => BASE_TOKENS + TOKENS_PER_QUESTION * questionCount
+
+const examEffort = (options: GenerateExamOptions) => (options.deep ? 'high' : 'medium')
 
 /** Ảnh và PDF gửi kèm; văn bản trích từ Word đã nằm trong câu lệnh. */
 export function attachmentFiles(input: GenerateExamInput): LlmFile[] {
@@ -45,7 +44,7 @@ export function attachmentFiles(input: GenerateExamInput): LlmFile[] {
     if (file.kind === 'image') {
       return [{ kind: 'image', mediaType: file.mediaType, dataBase64: file.dataBase64 }]
     }
-    if (file.kind === 'pdf') return [{ kind: 'pdf', name: file.name, dataBase64: file.dataBase64 }]
+    if (file.kind === 'pdf') return [{ kind: 'pdf', dataBase64: file.dataBase64 }]
     return []
   })
 }
@@ -137,8 +136,8 @@ async function fillRound(
     ...fillMissingPrompt(input, state.missing, state.kept),
     files: [],
     schema: examJsonSchema({ skillIds: [...scope.skillIds], types, withHeader: false }),
-    maxOutputTokens: examTokenBudget(missingTotal, options.deep),
-    deep: options.deep,
+    maxOutputTokens: examTokenBudget(missingTotal),
+    effort: examEffort(options),
     signal: options.signal,
   }
   try {
@@ -182,8 +181,8 @@ export async function generateExamWithAi(ctx: ExamPipelineContext): Promise<Gene
       ...generateExamPrompt(input),
       files: attachmentFiles(input),
       schema: examJsonSchema({ skillIds, types, withHeader: true }),
-      maxOutputTokens: examTokenBudget(total, options.deep),
-      deep: options.deep,
+      maxOutputTokens: examTokenBudget(total),
+      effort: examEffort(options),
       signal: options.signal,
     },
     parse: parseDraft({ skillIds: new Set(skillIds), types: new Set(types), existing: [] }),

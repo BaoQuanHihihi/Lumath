@@ -28,7 +28,9 @@ const exam = parseInput(
     suggestionReasons: ['Đề trước đúng 40%'],
     historyDigest: 'Đề 1 (01/12): đúng 4/10.',
     recentQuestions: [{ text: 'Tính $2^{10}$.' }],
-    attachments: [{ kind: 'text', name: 'de.docx', text: 'Bài 1. Tính $5^2$.' }],
+    attachments: [
+      { kind: 'text', name: 'Kiểm tra của Trần Minh Anh.docx', text: 'Bài 1. Tính $5^2$.' },
+    ],
   }),
 )
 
@@ -75,8 +77,9 @@ describe('generateExamPrompt', () => {
     expect(user).toContain('tổng 3 câu')
   })
 
-  it('không gửi tên học sinh khi soạn đề', () => {
+  it('không gửi tên học sinh khi soạn đề, kể cả tên nằm trong tên file đính kèm', () => {
     expect(user).not.toContain('Minh Anh')
+    expect(user).not.toContain('Kiểm tra của')
   })
 
   it('quy tắc trình bày: LaTeX trong $...$, số thập phân {,}, lời giải ≤ 4 dòng, phương án nhiễu gắn errorId', () => {

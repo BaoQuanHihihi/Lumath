@@ -67,6 +67,15 @@ describe('công khai', () => {
     })
   })
 
+  test('mọi phản hồi API cấm trình duyệt đoán kiểu nội dung và cấm nhúng khung', async () => {
+    for (const path of ['/api/health', '/api/khong-co', '/api/students']) {
+      const { headers } = await server.app.request(path)
+      expect(headers.get('x-content-type-options'), path).toBe('nosniff')
+      expect(headers.get('x-frame-options'), path).toBe('SAMEORIGIN')
+      expect(headers.get('strict-transport-security'), path).toBeNull()
+    }
+  })
+
   test('CORS chỉ cho WEB_ORIGIN, có credentials', async () => {
     const res = await server.app.request('/api/health', {
       headers: { origin: 'http://localhost:5173' },

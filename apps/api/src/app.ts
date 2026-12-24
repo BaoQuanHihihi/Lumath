@@ -3,6 +3,7 @@ import { Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import { cors } from 'hono/cors'
 import { csrf } from 'hono/csrf'
+import { secureHeaders } from 'hono/secure-headers'
 import { localizeAuthResponse } from './lib/authErrors'
 import { withClientIp } from './lib/clientIp'
 import { handleError, handleNotFound } from './lib/errors'
@@ -29,30 +30,34 @@ export function createApp({ env, db, auth, ai, uploadsDir }: AppDeps) {
   const aiCalls = createAiCalls(db, ai, env.aiRateLimitPerHour, env.aiUnlimitedEmails)
   const deps: RouteDeps = { env, db, auth, ai, uploadsDir, aiCalls }
 
-  return new Hono()
-    .basePath('/api')
-    .use(cors({ origin: env.webOrigin, credentials: true }))
-    .use(csrf({ origin: allowedOrigins }))
-    .use(bodyLimit({ maxSize: BODY_MAX_BYTES }))
-    .route('/health', healthRoutes(env))
-    .route('/curriculum', curriculumRoutes())
-    .route('/public', publicReportRoutes(deps))
-    .route('/students', studentRoutes(db, auth))
-    .route('/students', studentInsightRoutes(deps))
-    .route('/exams', generateRoutes(deps))
-    .route('/exams', examRoutes(deps))
-    .route('/reports', reportRoutes(deps))
-    .route('/bank', bankRoutes(deps))
-    .route('/errors', errorRoutes(deps))
-    .route('/uploads', uploadRoutes(deps))
-    .route('/dashboard', dashboardRoutes(deps))
-    .route('/usage', usageRoutes(deps))
-    .on(['GET', 'POST'], '/auth/*', async (c) =>
-      localizeAuthResponse(await auth.handler(withClientIp(c.req.raw, c.env, env.trustProxy))),
-    )
-    .route('/demo', demoRoutes({ env, db, auth }))
-    .onError(handleError)
-    .notFound(handleNotFound)
+  return (
+    new Hono()
+      .basePath('/api')
+      // HTTPS do máy chủ đứng trước (reverse proxy) quyết định.
+      .use(secureHeaders({ strictTransportSecurity: false, referrerPolicy: 'same-origin' }))
+      .use(cors({ origin: env.webOrigin, credentials: true }))
+      .use(csrf({ origin: allowedOrigins }))
+      .use(bodyLimit({ maxSize: BODY_MAX_BYTES }))
+      .route('/health', healthRoutes(env))
+      .route('/curriculum', curriculumRoutes())
+      .route('/public', publicReportRoutes(deps))
+      .route('/students', studentRoutes(db, auth))
+      .route('/students', studentInsightRoutes(deps))
+      .route('/exams', generateRoutes(deps))
+      .route('/exams', examRoutes(deps))
+      .route('/reports', reportRoutes(deps))
+      .route('/bank', bankRoutes(deps))
+      .route('/errors', errorRoutes(deps))
+      .route('/uploads', uploadRoutes(deps))
+      .route('/dashboard', dashboardRoutes(deps))
+      .route('/usage', usageRoutes(deps))
+      .on(['GET', 'POST'], '/auth/*', async (c) =>
+        localizeAuthResponse(await auth.handler(withClientIp(c.req.raw, c.env, env.trustProxy))),
+      )
+      .route('/demo', demoRoutes({ env, db, auth }))
+      .onError(handleError)
+      .notFound(handleNotFound)
+  )
 }
 
 /** Kiểu của ứng dụng, để web dùng `hc<AppType>`. */

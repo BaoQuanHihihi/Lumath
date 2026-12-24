@@ -254,6 +254,21 @@
   color: var(--cover-ink);
 }
 
+/* Liên kết chữ đứng riêng: chữ giữ nguyên cỡ, vùng chạm nới ra đủ 44 px. */
+@utility tap-area {
+  position: relative;
+  display: inline-block;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset-inline: -0.5rem;
+    top: 50%;
+    height: max(100%, 2.75rem);
+    translate: 0 -50%;
+  }
+}
+
 /* Nhãn vở: viền kép như nhãn dán bìa. */
 @utility notebook-label {
   --focus: var(--pen-blue);

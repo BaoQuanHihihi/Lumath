@@ -23,7 +23,7 @@ function AttentionRow({ item: { student, reasons, lastExamAt } }: { item: Attent
           <Link
             to="/hoc-sinh/$id"
             params={{ id: student.id }}
-            className="font-semibold underline-offset-4 hover:underline"
+            className="tap-area font-semibold underline-offset-4 hover:underline"
           >
             {student.name}
           </Link>

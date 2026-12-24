@@ -42,7 +42,7 @@ import {
   photoGradeJsonSchema,
   solveJsonSchema,
 } from '../wire'
-import type { LlmClient, LlmFile } from './llm'
+import type { LlmClient, LlmFile, ThinkingEffort } from './llm'
 
 const SOLVE_BASE_TOKENS = 1000
 const SOLVE_TOKENS_PER_QUESTION = 400
@@ -65,6 +65,8 @@ interface TaskCall<T> {
   prompt: Prompt
   schema: JsonSchema
   maxOutputTokens: number
+  /** Mặc định `medium`: các tác vụ ở đây phải tính toán và đối chiếu. */
+  effort?: ThinkingEffort
   parse: (data: unknown) => ParseOutcome<T>
   files?: readonly LlmFile[]
   signal?: AbortSignal | undefined
@@ -114,7 +116,7 @@ export function createRemoteProvider(options: RemoteProviderOptions): AiProvider
         files: task.files ?? [],
         schema: task.schema,
         maxOutputTokens: task.maxOutputTokens,
-        deep: false,
+        effort: task.effort ?? 'medium',
         signal: task.signal,
       },
       parse: task.parse,
@@ -171,6 +173,7 @@ export function createRemoteProvider(options: RemoteProviderOptions): AiProvider
         prompt: parentMessagePrompt(input),
         schema: parentMessageJsonSchema(),
         maxOutputTokens: PARENT_MESSAGE_TOKENS,
+        effort: 'low',
         parse: parseParentMessage(input),
         signal: opts?.signal,
       })

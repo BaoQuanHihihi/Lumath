@@ -19,7 +19,7 @@ function SignInPage() {
           <Link
             to="/dang-ky"
             search={{ redirect }}
-            className="font-semibold text-ink underline underline-offset-4"
+            className="tap-area font-semibold text-ink underline underline-offset-4"
           >
             Tạo tài khoản
           </Link>

@@ -19,7 +19,7 @@ function request(overrides: Partial<LlmRequest> = {}): LlmRequest {
     files: [],
     schema,
     maxOutputTokens: 1000,
-    deep: false,
+    effort: 'low',
     ...overrides,
   }
 }
@@ -59,22 +59,31 @@ describe('buildClaudeParams', () => {
     expect(params.output_config?.format?.type).toBe('json_schema')
     const sent = params.output_config?.format?.schema as Record<string, unknown>
     expect(sent.additionalProperties).toBe(false)
-    expect(params.thinking).toBeUndefined()
-    expect(params.max_tokens).toBe(1000)
     expect(params.system).toBe('hệ thống')
   })
 
-  it('soạn kỹ → thinking adaptive; ảnh và PDF đặt trước câu lệnh', () => {
+  it('luôn gửi mức suy nghĩ; hạn mức gồm cả phần suy nghĩ lẫn phần trả lời', () => {
+    // Các model Claude mới luôn suy nghĩ và tính token suy nghĩ vào max_tokens.
+    const [low, medium, high] = (['low', 'medium', 'high'] as const).map((effort) =>
+      buildClaudeParams(request({ effort })),
+    )
+    expect(low?.output_config?.effort).toBe('low')
+    expect(high?.output_config?.effort).toBe('high')
+    expect(high?.thinking).toEqual({ type: 'adaptive' })
+    expect(low?.max_tokens).toBeGreaterThan(1000)
+    expect(medium?.max_tokens).toBeGreaterThan(low?.max_tokens ?? 0)
+    expect(high?.max_tokens).toBeGreaterThan(medium?.max_tokens ?? 0)
+  })
+
+  it('ảnh và PDF đặt trước câu lệnh; không gửi tên file (có thể chứa họ tên học sinh)', () => {
     const params = buildClaudeParams(
       request({
-        deep: true,
         files: [
           { kind: 'image', mediaType: 'image/png', dataBase64: 'aW1n' },
-          { kind: 'pdf', name: 'de.pdf', dataBase64: 'cGRm' },
+          { kind: 'pdf', dataBase64: 'cGRm' },
         ],
       }),
     )
-    expect(params.thinking).toEqual({ type: 'adaptive' })
     const content = params.messages[0]?.content
     expect(Array.isArray(content) && content.map((block) => block.type)).toEqual([
       'image',

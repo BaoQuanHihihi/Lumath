@@ -132,7 +132,7 @@ scenarios:
     when: { fit: ok, accuracyMin: 0.5, accuracyMax: 0.799, hasNotes: false }
     overview: >-
       {ten} làm đúng {so_dung}/{tong_cau} câu ({ti_le}), đề này vừa sức. Câu chưa đúng nằm nhiều ở
-      «{ky_nang_yeu_1}»; chưa có ghi chú nên nên xem lại bài giấy để biết em sai cách làm hay sai phép tính.
+      «{ky_nang_yeu_1}»; chưa có ghi chú, gia sư nên xem lại bài giấy để biết em sai cách làm hay sai phép tính.
     patterns:
       - "Mất điểm chủ yếu ở «{ky_nang_yeu_1}»"
     nextSuggestion: >-

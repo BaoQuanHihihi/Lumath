@@ -47,12 +47,14 @@ lumath/
 ```
 
 ## 6. Định nghĩa "hoàn thành" (checklist cuối)
-- [ ] `pnpm install && pnpm db:migrate && pnpm db:seed && pnpm dev` chạy không lỗi trên máy sạch.
-- [ ] Không có key → huy hiệu "Dữ liệu mẫu", toàn bộ kịch bản demo chạy được.
+- [x] `pnpm install && pnpm db:migrate && pnpm db:seed && pnpm dev` chạy không lỗi trên máy sạch.
+- [x] Không có key → huy hiệu "Dữ liệu mẫu", toàn bộ kịch bản demo chạy được.
 - [ ] Có `ANTHROPIC_API_KEY` → soạn đề thật bằng Claude; có `GEMINI_API_KEY` → bằng Gemini; có cả hai → theo `AI_PROVIDER`.
 - [ ] F01–F13, F15, F16 hoạt động; F14 hoạt động (ít nhất ở chế độ mock và một provider thật).
-- [ ] `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:e2e` đều xanh.
-- [ ] Giao diện đúng hướng "Vở ô li của gia sư", có chế độ tối, dùng tốt trên điện thoại 360 px.
-- [ ] In đề A4 không vỡ công thức.
-- [ ] `README.md` có ảnh chụp màn hình các trang chính (lưu trong `docs/screenshots/`).
-- [ ] `docs/PROGRESS.md` ghi đủ nhật ký mọi bước.
+- [x] `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:e2e` đều xanh.
+- [x] Giao diện đúng hướng "Vở ô li của gia sư", có chế độ tối, dùng tốt trên điện thoại 360 px.
+- [x] In đề A4 không vỡ công thức.
+- [x] `README.md` có ảnh chụp màn hình các trang chính (lưu trong `docs/screenshots/`).
+- [x] `docs/PROGRESS.md` ghi đủ nhật ký mọi bước.
+
+Đánh giá ngày 25/12/2026, bằng chứng ở [REVIEW.md](REVIEW.md) §2.4. Hai mục chưa đánh dấu đều chờ API key để thử với AI thật.

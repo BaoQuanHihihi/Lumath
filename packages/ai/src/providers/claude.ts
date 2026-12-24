@@ -1,7 +1,8 @@
 /**
  * Claude qua `@anthropic-ai/sdk` (1.24): structured output GA của Messages API
  * (`output_config.format = { type: 'json_schema', schema }`, schema đã qua `transformJSONSchema`
- * của SDK), stream bằng `messages.stream()` để đếm câu đã xong. Soạn kỹ → `thinking: adaptive`.
+ * của SDK), stream bằng `messages.stream()` để đếm câu đã xong. Suy nghĩ `adaptive`, mức do
+ * `output_config.effort` quyết định (cần Claude 4.6 trở lên).
  * Key chỉ nằm trong client; không bao giờ đưa vào thông báo lỗi hay log.
  */
 import Anthropic, { APIConnectionError, APIError, APIUserAbortError } from '@anthropic-ai/sdk'
@@ -12,7 +13,13 @@ import type {
   MessageStreamParams,
 } from '@anthropic-ai/sdk/resources/messages/messages'
 import { AiError, isAiError } from '../types'
-import type { LlmClient, LlmFile, LlmRequest, LlmResponse } from './llm'
+import {
+  type LlmClient,
+  type LlmFile,
+  type LlmRequest,
+  type LlmResponse,
+  outputCeiling,
+} from './llm'
 
 const HTTP_PAYMENT_REQUIRED = 402
 const HTTP_UNAUTHORIZED = 401
@@ -31,7 +38,6 @@ function fileBlock(file: LlmFile): ContentBlockParam {
   }
   return {
     type: 'document',
-    title: file.name,
     source: { type: 'base64', media_type: 'application/pdf', data: file.dataBase64 },
   }
 }
@@ -39,7 +45,7 @@ function fileBlock(file: LlmFile): ContentBlockParam {
 export function buildClaudeParams(request: LlmRequest): MessageStreamParams {
   return {
     model: request.model,
-    max_tokens: request.maxOutputTokens,
+    max_tokens: outputCeiling(request),
     system: request.system,
     messages: [
       {
@@ -47,8 +53,11 @@ export function buildClaudeParams(request: LlmRequest): MessageStreamParams {
         content: [...request.files.map(fileBlock), { type: 'text', text: request.user }],
       },
     ],
-    output_config: { format: { type: 'json_schema', schema: transformJSONSchema(request.schema) } },
-    ...(request.deep ? { thinking: { type: 'adaptive' } } : {}),
+    thinking: { type: 'adaptive' },
+    output_config: {
+      effort: request.effort,
+      format: { type: 'json_schema', schema: transformJSONSchema(request.schema) },
+    },
   }
 }
 

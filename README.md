@@ -90,6 +90,13 @@ Có tên miền thì đặt `BETTER_AUTH_URL` và `WEB_ORIGIN` cùng là `https:
 
 > Nút **Dùng thử với dữ liệu mẫu** mở cho bất kỳ ai truy cập được máy chủ, mọi người dùng chung tài khoản demo, và `db:seed` tạo liên kết phiếu cố định `/bao-cao/demo-gia-han` (dữ liệu giả). Cân nhắc điều này trước khi đưa lên mạng công khai với API key thật.
 
+### Cài lên màn hình chính điện thoại
+
+Khi ứng dụng chạy ở địa chỉ HTTPS, có thể mở Lumath bằng icon riêng, không có thanh địa chỉ (vẫn cần mạng):
+
+- **iPhone:** mở bằng Safari → **Chia sẻ** → **Thêm vào MH chính**.
+- **Android:** mở bằng Chrome → **⋮** → **Thêm vào màn hình chính** hoặc **Cài đặt ứng dụng**.
+
 ### Docker
 
 ```bash

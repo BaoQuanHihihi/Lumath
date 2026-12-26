@@ -30,6 +30,39 @@ test.describe('máy chủ', () => {
   })
 })
 
+test('cài được lên màn hình chính: manifest hợp lệ, mọi icon có thật và đúng cỡ', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/dang-nhap')
+  const response = await request.get(
+    (await page.locator('link[rel="manifest"]').getAttribute('href')) ?? '',
+  )
+  expect(response.headers()['content-type']).toContain('application/manifest+json')
+  const manifest: {
+    name: string
+    display: string
+    start_url: string
+    icons: { src: string; sizes: string; purpose: string }[]
+  } = await response.json()
+  expect(manifest).toMatchObject({ name: 'Lumath', display: 'standalone', start_url: '/' })
+  expect(manifest.icons.map((icon) => `${icon.sizes} ${icon.purpose}`)).toEqual([
+    '192x192 any',
+    '512x512 any',
+    '512x512 maskable',
+  ])
+
+  const touchIcon = await page.locator('link[rel="apple-touch-icon"]').getAttribute('href')
+  const icons = [...manifest.icons, { src: touchIcon ?? '', sizes: '180x180' }]
+  for (const { src, sizes } of icons) {
+    const icon = await request.get(src)
+    expect(icon.headers()['content-type']).toBe('image/png')
+    // PNG ghi chiều rộng và chiều cao ở byte 16 và 20.
+    const png = await icon.body()
+    expect(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`).toBe(sizes)
+  }
+})
+
 test('trang đầu hiện ra dưới 2 giây, phông chữ chính được tải sớm', async ({ page }) => {
   await page.goto('/dang-nhap')
   await expect(page.getByRole('heading', { name: 'Đăng nhập' })).toBeVisible()

@@ -14,7 +14,7 @@ import { loggable } from './lib/errors'
 
 /** Tên file trong assets/ đổi theo nội dung nên giữ được mãi. */
 const IMMUTABLE = 'public, max-age=31536000, immutable'
-/** File tên cố định ở gốc bản build (favicon). */
+/** File tên cố định ở gốc bản build (favicon, manifest, icon màn hình chính). */
 const ONE_HOUR = 'public, max-age=3600'
 /** index.html trỏ tới tên file của bản build hiện tại nên lần nào cũng phải hỏi lại máy chủ. */
 const REVALIDATE = 'no-cache'
@@ -54,6 +54,9 @@ function withPreview(html: string, preview: LinkPreview): string {
     html,
   )
 }
+
+/** Manifest mở ứng dụng ở trang của gia sư; phụ huynh thêm phiếu vào màn hình chính thì phải mở lại phiếu. */
+const withoutManifest = (html: string) => html.replace(/<link\s+rel="manifest"[^>]*>/, '')
 
 /** Mã băm của các đoạn `<script>` viết thẳng trong index.html (đặt chế độ sáng/tối trước khi vẽ). */
 function inlineScriptHashes(html: string): string[] {
@@ -111,7 +114,8 @@ export function createWebApp({ distDir, previewOf }: WebAppOptions) {
       // Hono phân biệt dấu / ở cuối: liên kết dán thêm dấu vẫn phải là trang riêng tư.
       .on('GET', ['/bao-cao/:token', '/bao-cao/:token/'], async (c) => {
         const token = c.req.param('token') ?? ''
-        const [html, preview] = await Promise.all([readIndex(), safePreview(token)])
+        const [index, preview] = await Promise.all([readIndex(), safePreview(token)])
+        const html = withoutManifest(index)
         // Cùng quy tắc với API công khai: thu hồi có hiệu lực ngay, không lọt vào tìm kiếm.
         c.header('Cache-Control', 'no-store')
         c.header('X-Robots-Tag', 'noindex, nofollow')

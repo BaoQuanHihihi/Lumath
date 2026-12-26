@@ -1007,6 +1007,7 @@ Khi xong: cập nhật docs/PROGRESS.md (✅ bước 16, Nhật ký, đổi các
 - [Bước 16] R7 tính một lượt soạn đề là 1, dù lượt đó có thể gọi AI tới 4 lần (thử lại, bổ sung câu thiếu).
 - [Bước 16] API nhận thân yêu cầu tới khoảng 21 MB trước khi kiểm tra đăng nhập; nếu mở công khai nên giới hạn thêm ở proxy.
 - [Bước 16] Giới hạn đăng nhập demo đếm trong bộ nhớ của một tiến trình; chạy nhiều tiến trình thì mỗi tiến trình đếm riêng.
+- [Sau bước 16] Đã thêm manifest và icon để mở Lumath từ màn hình chính iPhone/Android (`apps/web/public/manifest.webmanifest`, `apps/web/public/icons/`). Icon PNG vẽ từ `favicon.svg`; đổi favicon thì phải xuất lại. Chưa thử trên điện thoại thật; chưa dùng được khi mất mạng (không có service worker).
 
 ## MẪU NHẬT KÝ (Claude Code dùng mẫu này cho mỗi bước)
 ```markdown

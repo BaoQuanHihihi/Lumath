@@ -2,7 +2,7 @@
 <html lang="vi">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="Sổ theo dõi của gia sư Toán THCS: soạn đề vừa sức, chấm nhanh, thấy rõ lỗ hổng đã lấp của từng học sinh." />
     <!-- Thẻ chung; trang /bao-cao/:token đổi og:title và og:description theo phiếu (production: apps/api/src/web.ts; dev: src/lib/openGraph.ts) -->
     <meta property="og:site_name" content="Lumath" />
@@ -12,6 +12,10 @@
     <meta property="og:description" content="Sổ theo dõi của gia sư Toán THCS: soạn đề vừa sức, chấm nhanh, thấy rõ tiến bộ của từng em." />
     <meta name="theme-color" content="#1b2a41" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+    <!-- Mở từ màn hình chính như ứng dụng. iPhone tự bo góc nên icon riêng là hình vuông kín nền.
+         Trang /bao-cao/:token bỏ thẻ manifest (apps/api/src/web.ts) để phụ huynh mở lại đúng phiếu. -->
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <!-- <title> do từng route đặt (head trong src/routes) -->
     <script>
       // Đặt chế độ sáng/tối trước khi vẽ để trang không chớp màu (cùng quy tắc với src/lib/theme.ts).

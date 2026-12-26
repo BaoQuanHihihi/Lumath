@@ -1,0 +1,32 @@
+{
+  "id": "/",
+  "name": "Lumath",
+  "short_name": "Lumath",
+  "description": "Sổ theo dõi của gia sư Toán THCS: soạn đề vừa sức, chấm nhanh, thấy rõ lỗ hổng đã lấp của từng học sinh.",
+  "lang": "vi",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fbf8f1",
+  "theme_color": "#1b2a41",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

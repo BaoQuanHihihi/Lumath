@@ -8,7 +8,7 @@ export function BottomNav({ className }: { className?: string }) {
     <nav
       aria-label="Điều hướng chính"
       className={cn(
-        'on-cover fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 pb-[env(safe-area-inset-bottom)] lg:hidden',
+        'on-cover fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] lg:hidden',
         className,
       )}
     >

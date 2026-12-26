@@ -13,6 +13,7 @@ const INDEX_HTML = `<!doctype html>
   <head>
     <meta property="og:title" content="Lumath" />
     <meta property="og:description" content="Sổ theo dõi của gia sư." />
+    <link rel="manifest" href="/manifest.webmanifest" />
   </head>
   <body><div id="root"></div><script>document.title = 'x'</script></body>
 </html>
@@ -32,6 +33,7 @@ beforeAll(() => {
   mkdirSync(join(dist, 'assets'), { recursive: true })
   writeFileSync(join(dist, 'index.html'), INDEX_HTML)
   writeFileSync(join(dist, 'favicon.svg'), '<svg xmlns="http://www.w3.org/2000/svg"/>')
+  writeFileSync(join(dist, 'manifest.webmanifest'), '{"name":"Lumath"}')
   writeFileSync(join(dist, 'assets', 'app-abc123.js'), SCRIPT)
   writeFileSync(join(dir, 'secret.txt'), 'bí mật')
 
@@ -91,6 +93,20 @@ describe('tệp tĩnh và SPA fallback', () => {
     const response = await serve('/favicon.svg')
     expect(response.headers.get('content-type')).toContain('image/svg+xml')
   })
+
+  test('manifest được phục vụ đúng loại để điện thoại cài được ứng dụng', async () => {
+    const response = await serve('/manifest.webmanifest')
+    expect(response.headers.get('content-type')).toContain('application/manifest+json')
+    expect(await response.json()).toEqual({ name: 'Lumath' })
+  })
+
+  test.each(['/bao-cao/dung', '/bao-cao/dung/', '/bao-cao/sai'])(
+    '%s không gắn manifest: thêm phiếu vào màn hình chính phải mở lại đúng phiếu',
+    async (path) => {
+      expect(await (await serve(path)).text()).not.toContain('rel="manifest"')
+      expect(await (await serve('/')).text()).toContain('rel="manifest"')
+    },
+  )
 
   test.each(['/%2e%2e/secret.txt', '/..%2fsecret.txt', '/assets/%2e%2e/%2e%2e/secret.txt'])(
     '%s không đọc được file ngoài bản build',
